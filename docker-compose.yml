@@ -1,0 +1,26 @@
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.12.4
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+  app:
+    build: .
+    depends_on:
+      - qdrant
+    ports:
+      - "8000:8000"
+    environment:
+      QDRANT_URL: http://qdrant:6333
+      DOCSTORE_PATH: /app/data/runtime/docstore.json
+      # Optional: set ANTHROPIC_API_KEY to answer with Claude instead of the offline extractive answerer.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    volumes:
+      - app_data:/app/data/runtime
+    restart: on-failure
+
+volumes:
+  qdrant_data:
+  app_data:
